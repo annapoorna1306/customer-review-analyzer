@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Review Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 Customer Review Analyzer</h1>
+    <p class="subtitle">AI-powered sentiment analysis for customer feedback</p>
+
+    <form method="POST">
+        <textarea name="reviews" placeholder="Enter multiple reviews (one per line)...
+Example:
+Absolutely love this product! Best purchase ever.
+Terrible quality, broke after 2 days.
+It's okay, not too good not too bad." required></textarea>
+        
+        <div class="checkbox-group">
+            <input type="checkbox" name="use_ai" id="use_ai" value="true" checked>
+            <label for="use_ai">🤖 Enable AI Summary (Gemini AI)</label>
+        </div>
+        
+        <button type="submit">🔍 Analyze Sentiments</button>
+    </form>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if result and result.total > 0 %}
+    
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-value">{{ result.total }}</div>
+            <div class="stat-label">Total Reviews</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ "%.1f"|format(result.average) }}/5</div>
+            <div class="stat-label">Average Rating</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ "%.2f"|format(result.sentiment_score) }}</div>
+            <div class="stat-label">Sentiment Score</div>
+        </div>
+    </div>
+
+    {% if quick_summary %}
+    <div class="quick-summary">
+        📌 {{ quick_summary }}
+    </div>
+    {% endif %}
+
+    {% if final_summary %}
+    <div class="final-summary">
+        <h2>🤖 AI Summary</h2>
+        <div class="summary-content">{{ final_summary|safe }}</div>
+    </div>
+    {% endif %}
+
+    <div class="box positive">
+        <h2>👍 Positive Reviews ({{ result.positive|length }})</h2>
+        {% for review in result.positive %}
+        <div class="review-item">{{ review.review }}</div>
+        {% endfor %}
+    </div>
+
+    <div class="box negative">
+        <h2>👎 Negative Reviews ({{ result.negative|length }})</h2>
+        {% for review in result.negative %}
+        <div class="review-item">{{ review.review }}</div>
+        {% endfor %}
+    </div>
+
+    <div class="box neutral">
+        <h2>⚪ Neutral Reviews ({{ result.neutral|length }})</h2>
+        {% for review in result.neutral %}
+        <div class="review-item">{{ review.review }}</div>
+        {% endfor %}
+    </div>
+
+    <div class="charts">
+        <img src="{{ url_for('static', filename='bar_chart.png') }}">
+        <img src="{{ url_for('static', filename='pie_chart.png') }}">
+    </div>
+
+    {% endif %}
+
+    <div class="footer">Powered by Machine Learning & Google Gemini AI</div>
+</div>
+
+</body>
+</html>
